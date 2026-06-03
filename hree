@@ -1,0 +1,379 @@
+[1mdiff --git a/src/components/Forclosure/ForclosureFileUpload.tsx b/src/components/Forclosure/ForclosureFileUpload.tsx[m
+[1mindex 86d72fd..4a46bb2 100644[m
+[1m--- a/src/components/Forclosure/ForclosureFileUpload.tsx[m
+[1m+++ b/src/components/Forclosure/ForclosureFileUpload.tsx[m
+[36m@@ -70,12 +70,13 @@[m [mconst ForclosureFileUpload: React.FC = () => {[m
+     resolver: zodResolver(formSchema),[m
+     defaultValues: { file: undefined },[m
+   });[m
+[31m-  [m
+[32m+[m
+   const selectedNbfcId = useSelector(getSelectedNbfcId);[m
+[31m-  [m
+[32m+[m
+   const navigate = useNavigate();[m
+   const [globalFilter, setGlobalFilter] = useState("");[m
+   const [isModalOpen, setIsModalOpen] = useState(false);[m
+[32m+[m[32m  const [downloadBatch] = useDownloadBatchMutation();[m
+ [m
+   // Pagination[m
+   const [currentPage, setCurrentPage] = useState(1);[m
+[36m@@ -84,7 +85,7 @@[m [mconst ForclosureFileUpload: React.FC = () => {[m
+   const [processType, setProcessType] = useState("bulk");[m
+   const [enquiryType, setEnquiryType] = useState("foreclosure");[m
+   const [loanAccountNo, setLoanAccountNo] = useState("");[m
+[31m-  const [uploadForclosure, { isLoading, isSuccess  }] = useUploadForclosureMutation();[m
+[32m+[m[32m  const [uploadForclosure, { isLoading, isSuccess }] = useUploadForclosureMutation();[m
+ [m
+   // SINGLE OBJECT (not array)[m
+   const [financialData, setFinancialData] = useState<any>(null);[m
+[36m@@ -121,6 +122,17 @@[m [mconst ForclosureFileUpload: React.FC = () => {[m
+     setCurrentPage(1);[m
+   }, [selectedNbfcId]);[m
+ [m
+[32m+[m[32m  useEffect(() => {[m
+[32m+[m[32m    setFinancialData(null);[m
+[32m+[m[32m  }, [enquiryType]);[m
+[32m+[m
+[32m+[m[32m  useEffect(() => {[m
+[32m+[m[32m    if (processType !== "individual") {[m
+[32m+[m[32m      setFinancialData(null);[m
+[32m+[m[32m      setLoanAccountNo("");[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }, [processType]);[m
+[32m+[m
+   const batches = isError ? [] : (data?.data?.batches ?? []);[m
+   // const batches = data?.data?.batches ?? [];[m
+ [m
+[36m@@ -202,25 +214,25 @@[m [mconst ForclosureFileUpload: React.FC = () => {[m
+   };[m
+ [m
+   const handleDownloadSample = async () => {[m
+[31m-  try {[m
+[31m-    const res = await downloadSampleFile().unwrap();[m
+[32m+[m[32m    try {[m
+[32m+[m[32m      const res = await downloadSampleFile().unwrap();[m
+ [m
+[31m-    const url = window.URL.createObjectURL(res);[m
+[32m+[m[32m      const url = window.URL.createObjectURL(res);[m
+ [m
+[31m-    const link = document.createElement("a");[m
+[31m-    link.href = url;[m
+[31m-    link.download = "sampleEnquiryFile.csv";[m
+[32m+[m[32m      const link = document.createElement("a");[m
+[32m+[m[32m      link.href = url;[m
+[32m+[m[32m      link.download = "sampleEnquiryFile.csv";[m
+ [m
+[31m-    document.body.appendChild(link);[m
+[31m-    link.click();[m
+[32m+[m[32m      document.body.appendChild(link);[m
+[32m+[m[32m      link.click();[m
+ [m
+[31m-    link.remove();[m
+[31m-    window.URL.revokeObjectURL(url);[m
+[31m-  } catch (err) {[m
+[31m-    console.error("Download failed", err);[m
+[31m-    toast.error("Download failed");[m
+[31m-  }[m
+[31m-};[m
+[32m+[m[32m      link.remove();[m
+[32m+[m[32m      window.URL.revokeObjectURL(url);[m
+[32m+[m[32m    } catch (err) {[m
+[32m+[m[32m      console.error("Download failed", err);[m
+[32m+[m[32m      toast.error("Download failed");[m
+[32m+[m[32m    }[m
+[32m+[m[32m  };[m
+ [m
+   const handleDownload = async (batchId: string) => {[m
+     try {[m
+[36m@@ -269,8 +281,8 @@[m [mconst ForclosureFileUpload: React.FC = () => {[m
+                 <div[m
+                   onClick={() => setProcessType("individual")}[m
+                   className={`border rounded-lg px-4 py-3 flex items-center gap-3 cursor-pointer ${processType === "individual"[m
+[31m-                      ? "border-[#00ADEF] bg-[#EAF2FF]"[m
+[31m-                      : "bg-white"[m
+[32m+[m[32m                    ? "border-[#00ADEF] bg-[#EAF2FF]"[m
+[32m+[m[32m                    : "bg-white"[m
+                     }`}[m
+                 >[m
+                   <input type="radio" checked={processType === "individual"} readOnly />[m
+[36m@@ -280,8 +292,8 @@[m [mconst ForclosureFileUpload: React.FC = () => {[m
+                 <div[m
+                   onClick={() => setProcessType("bulk")}[m
+                   className={`border rounded-lg px-4 py-3 flex items-center gap-3 cursor-pointer ${processType === "bulk"[m
+[31m-                      ? "border-[#00ADEF] bg-[#EAF2FF]"[m
+[31m-                      : "bg-white"[m
+[32m+[m[32m                    ? "border-[#00ADEF] bg-[#EAF2FF]"[m
+[32m+[m[32m                    : "bg-white"[m
+                     }`}[m
+                 >[m
+                   <input type="radio" checked={processType === "bulk"} readOnly />[m
+[36m@@ -298,8 +310,8 @@[m [mconst ForclosureFileUpload: React.FC = () => {[m
+                 <div[m
+                   onClick={() => setEnquiryType("foreclosure")}[m
+                   className={`border rounded-lg px-4 py-3 flex items-center gap-3 cursor-pointer ${enquiryType === "foreclosure"[m
+[31m-                      ? "border-[#00ADEF] bg-[#EAF2FF]"[m
+[31m-                      : "bg-white"[m
+[32m+[m[32m                    ? "border-[#00ADEF] bg-[#EAF2FF]"[m
+[32m+[m[32m                    : "bg-white"[m
+                     }`} >[m
+                   <input type="radio" checked={enquiryType === "foreclosure"} readOnly />[m
+                   <span className="font-medium">Foreclosure</span>[m
+[36m@@ -308,8 +320,8 @@[m [mconst ForclosureFileUpload: React.FC = () => {[m
+                 <div[m
+                   onClick={() => setEnquiryType("outstanding")}[m
+                   className={`border rounded-lg px-4 py-3 flex items-center gap-3 cursor-pointer ${enquiryType === "outstanding"[m
+[31m-                      ? "border-[#00ADEF] bg-[#EAF2FF]"[m
+[31m-                      : "bg-white"[m
+[32m+[m[32m                    ? "border-[#00ADEF] bg-[#EAF2FF]"[m
+[32m+[m[32m                    : "bg-white"[m
+                     }`}[m
+                 >[m
+                   <input type="radio" checked={enquiryType === "outstanding"} readOnly />[m
+[36m@@ -327,15 +339,13 @@[m [mconst ForclosureFileUpload: React.FC = () => {[m
+               </label>[m
+ [m
+               <div className="flex gap-3">[m
+[31m-                <input type="text"[m
+[31m-                  value={loanAccountNo}[m
+[31m-                  onChange={(e) => setLoanAccountNo(e.target.value)}[m
+[31m-                  placeholder="Enter loan account number"[m
+[31m-                  className="flex-1 px-4 border rounded-md bg-gray-100" />[m
+[31m-[m
+[31m-                <Button onClick={handleSingleSearch} className="bg-[#00ADEF] text-white" >[m
+[31m-                  Fetch Details[m
+[31m-                </Button>[m
+[32m+[m[32m                <input type="text" value={loanAccountNo} onChange={(e) => setLoanAccountNo(e.target.value)}[m
+[32m+[m[32m                  onKeyDown={(e) => {[m
+[32m+[m[32m                    if (e.key === "Enter") {[m
+[32m+[m[32m                      handleSingleSearch();[m
+[32m+[m[32m                    }}} placeholder="Enter loan account number" className="flex-1 px-4 border rounded-md bg-gray-100" />[m
+[32m+[m[41m                    [m
+[32m+[m[32m                  <Button disabled={!loanAccountNo} onClick={handleSingleSearch} className="bg-[#00ADEF] text-white">  Fetch Details </Button>[m
+               </div>[m
+             </div>[m
+           )}[m
+[36m@@ -403,92 +413,92 @@[m [mconst ForclosureFileUpload: React.FC = () => {[m
+                   </div>[m
+ [m
+                   {/* FILE UPLOAD BOX */}[m
+[31m-                    <Form {...form}>[m
+[31m-                      <form onSubmit={form.handleSubmit(onSubmit)}>[m
+[31m-[m
+[31m-                        <div className="flex flex-col items-center justify-center py-8 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50">[m
+[31m-[m
+[31m-                          <img[m
+[31m-                            src={assetPath("/images/icons/file_open.svg")}[m
+[31m-                            alt="Upload"[m
+[31m-                            className="w-16 mb-4"[m
+[31m-                          />[m
+[31m-[m
+[31m-                          <h3 className="font-semibold text-gray-700 mb-2">[m
+[31m-                            Key Platform Fields & Expected Mapping Columns[m
+[31m-                          </h3>[m
+[31m-[m
+[31m-                          <p className="text-sm text-gray-500 text-center mb-6 max-w-md">[m
+[31m-                            Upload your file in CSV, XLS, XLSX, XLSM format.[m
+[31m-                          </p>[m
+[31m-[m
+[31m-                          {/* IMPORTANT CHANGE HERE */}[m
+[31m-                          <input[m
+[31m-                            type="file"[m
+[31m-                            accept=".csv,.xls,.xlsx,.xlsm"[m
+[31m-                            ref={fileRef}[m
+[31m-                            className="hidden"[m
+[31m-                            onChange={(e) => {[m
+[31m-                              const file = e.target.files?.[0];[m
+[31m-[m
+[31m-                              setFileName(file?.name || "");[m
+[31m-                              form.setValue("file", file, { shouldValidate: true });[m
+[31m-                            }}[m
+[31m-                          />[m
+[31m-[m
+[31m-[m
+[31m-                          {fileName ? ([m
+[31m-                            <div className="flex items-center gap-2 bg-blue-50 px-4 py-2 rounded-lg border border-blue-200">[m
+[31m-                              <span className="text-sm text-blue-700 font-medium">[m
+[31m-                                {fileName}[m
+[31m-                              </span>[m
+[31m-[m
+[31m-                              <Button[m
+[31m-                                type="button"[m
+[31m-                                variant="ghost"[m
+[31m-                                size="sm"[m
+[31m-                                onClick={() => {[m
+[31m-                                  setFileName("");[m
+[31m-                                  form.setValue("file", undefined);[m
+[31m-                                  if (fileRef.current) fileRef.current.value = "";[m
+[31m-                                }}[m
+[31m-                                className="h-6 px-2 text-red-600 hover:bg-red-50"[m
+[31m-                              >[m
+[31m-                                Remove[m
+[31m-                              </Button>[m
+[31m-                            </div>[m
+[31m-                          ) : ([m
+[32m+[m[32m                  <Form {...form}>[m
+[32m+[m[32m                    <form onSubmit={form.handleSubmit(onSubmit)}>[m
+[32m+[m
+[32m+[m[32m                      <div className="flex flex-col items-center justify-center py-8 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50">[m
+[32m+[m
+[32m+[m[32m                        <img[m
+[32m+[m[32m                          src={assetPath("/images/icons/file_open.svg")}[m
+[32m+[m[32m                          alt="Upload"[m
+[32m+[m[32m                          className="w-16 mb-4"[m
+[32m+[m[32m                        />[m
+[32m+[m
+[32m+[m[32m                        <h3 className="font-semibold text-gray-700 mb-2">[m
+[32m+[m[32m                          Key Platform Fields & Expected Mapping Columns[m
+[32m+[m[32m                        </h3>[m
+[32m+[m
+[32m+[m[32m                        <p className="text-sm text-gray-500 text-center mb-6 max-w-md">[m
+[32m+[m[32m                          Upload your file in CSV, XLS, XLSX, XLSM format.[m
+[32m+[m[32m                        </p>[m
+[32m+[m
+[32m+[m[32m                        {/* IMPORTANT CHANGE HERE */}[m
+[32m+[m[32m                        <input[m
+[32m+[m[32m                          type="file"[m
+[32m+[m[32m                          accept=".csv,.xls,.xlsx,.xlsm"[m
+[32m+[m[32m                          ref={fileRef}[m
+[32m+[m[32m                          className="hidden"[m
+[32m+[m[32m                          onChange={(e) => {[m
+[32m+[m[32m                            const file = e.target.files?.[0];[m
+[32m+[m
+[32m+[m[32m                            setFileName(file?.name || "");[m
+[32m+[m[32m                            form.setValue("file", file, { shouldValidate: true });[m
+[32m+[m[32m                          }}[m
+[32m+[m[32m                        />[m
+[32m+[m
+[32m+[m
+[32m+[m[32m                        {fileName ? ([m
+[32m+[m[32m                          <div className="flex items-center gap-2 bg-blue-50 px-4 py-2 rounded-lg border border-blue-200">[m
+[32m+[m[32m                            <span className="text-sm text-blue-700 font-medium">[m
+[32m+[m[32m                              {fileName}[m
+[32m+[m[32m                            </span>[m
+[32m+[m
+                             <Button[m
+                               type="button"[m
+[31m-                              onClick={() => fileRef.current?.click()}[m
+[31m-                              className="bg-blue-600 hover:bg-blue-700"[m
+[32m+[m[32m                              variant="ghost"[m
+[32m+[m[32m                              size="sm"[m
+[32m+[m[32m                              onClick={() => {[m
+[32m+[m[32m                                setFileName("");[m
+[32m+[m[32m                                form.setValue("file", undefined);[m
+[32m+[m[32m                                if (fileRef.current) fileRef.current.value = "";[m
+[32m+[m[32m                              }}[m
+[32m+[m[32m                              className="h-6 px-2 text-red-600 hover:bg-red-50"[m
+                             >[m
+[31m-                              Choose File[m
+[32m+[m[32m                              Remove[m
+                             </Button>[m
+[31m-                          )}[m
+[31m-                        </div>[m
+[31m-[m
+[31m-                        {/* ACTION BUTTONS */}[m
+[31m-                        <div className="flex justify-end gap-3 mt-4">[m
+[32m+[m[32m                          </div>[m
+[32m+[m[32m                        ) : ([m
+                           <Button[m
+                             type="button"[m
+[31m-                            variant="outline"[m
+[31m-                            onClick={() => setIsModalOpen(false)}[m
+[32m+[m[32m                            onClick={() => fileRef.current?.click()}[m
+[32m+[m[32m                            className="bg-blue-600 hover:bg-blue-700"[m
+                           >[m
+[31m-                            Cancel[m
+[32m+[m[32m                            Choose File[m
+                           </Button>[m
+[32m+[m[32m                        )}[m
+[32m+[m[32m                      </div>[m
+ [m
+[31m-                          {/* 🔥 CHANGE: type submit */}[m
+[31m-                          <Button[m
+[31m-                            type="submit"[m
+[31m-                            disabled={!fileName || isLoading}[m
+[31m-                          >[m
+[31m-                            {isLoading ? "Uploading..." : "Upload & Process"}[m
+[31m-                          </Button>[m
+[31m-                        </div>[m
+[32m+[m[32m                      {/* ACTION BUTTONS */}[m
+[32m+[m[32m                      <div className="flex justify-end gap-3 mt-4">[m
+[32m+[m[32m                        <Button[m
+[32m+[m[32m                          type="button"[m
+[32m+[m[32m                          variant="outline"[m
+[32m+[m[32m                          onClick={() => setIsModalOpen(false)}[m
+[32m+[m[32m                        >[m
+[32m+[m[32m                          Cancel[m
+[32m+[m[32m                        </Button>[m
+ [m
+[31m-                      </form>[m
+[31m-                    </Form>[m
+[32m+[m[32m                        {/* 🔥 CHANGE: type submit */}[m
+[32m+[m[32m                        <Button[m
+[32m+[m[32m                          type="submit"[m
+[32m+[m[32m                          disabled={!fileName || isLoading}[m
+[32m+[m[32m                        >[m
+[32m+[m[32m                          {isLoading ? "Uploading..." : "Upload & Process"}[m
+[32m+[m[32m                        </Button>[m
+[32m+[m[32m                      </div>[m
+[32m+[m
+[32m+[m[32m                    </form>[m
+[32m+[m[32m                  </Form>[m
+                 </div>[m
+               </DialogContent>[m
+             </Dialog>[m
+[36m@@ -514,7 +524,7 @@[m [mconst ForclosureFileUpload: React.FC = () => {[m
+               </TableHeader>[m
+ [m
+               <TableBody>[m
+[31m-                { isFetching ? ([m
+[32m+[m[32m                {isFetching ? ([m
+                   <TableRow>[m
+                     <TableCell colSpan={10} className="text-center py-6">[m
+                       Loading...[m
+[36m@@ -530,7 +540,7 @@[m [mconst ForclosureFileUpload: React.FC = () => {[m
+                         />[m
+                       </div>[m
+                     </TableCell>[m
+[31m-                  </TableRow>       [m
+[32m+[m[32m                  </TableRow>[m
+                 ) : ([m
+                   batches.map((b, idx) => {[m
+                     const isDone = b.status === "Completed";[m
+[1mdiff --git a/src/components/Overview/OutstandingAmountSection.tsx b/src/components/Overview/OutstandingAmountSection.tsx[m
+[1mindex c11eab9..f5752e1 100644[m
+[1m--- a/src/components/Overview/OutstandingAmountSection.tsx[m
+[1m+++ b/src/components/Overview/OutstandingAmountSection.tsx[m
+[36m@@ -33,7 +33,7 @@[m [mexport function OutstandingAmountSection({ nbfcId, dateRange, data }: Outstandin[m
+ [m
+   //const totalOutstanding = monthlyData[monthlyData.length - 1].amount;[m
+   const totalAccounts = data?.total_loans ?? 0;[m
+[31m-  const avgOutstanding = totalAccounts > 0 ? totalOutstanding / totalAccounts : 0;[m
+[32m+[m[32m  const avgOutstanding = data?.avg_outstanding_per_account ?? 0;[m
+ [m
+   // Calculate growth safely[m
+   let growth = "0.0";[m
+[1mdiff --git a/src/redux/features/forclosure/forclosureApi.ts b/src/redux/features/forclosure/forclosureApi.ts[m
+[1mindex e84b5ed..d226910 100644[m
+[1m--- a/src/redux/features/forclosure/forclosureApi.ts[m
+[1m+++ b/src/redux/features/forclosure/forclosureApi.ts[m
+[36m@@ -75,13 +75,13 @@[m [mexport const forclosureApi = createApi({[m
+     }),[m
+ [m
+     downloadBatch: builder.mutation<Blob, string>({[m
+[31m-        query: (batchId) => ({[m
+[31m-            url: `/forclosure/download/${batchId}`,[m
+[31m-            method: "GET",[m
+[31m-            responseHandler: (response) => response.blob(),[m
+[31m-        }),[m
+[32m+[m[32m      query: (batchId) => ({[m
+[32m+[m[32m        url: `/forclosure/download`,[m
+[32m+[m[32m        method: "GET",[m
+[32m+[m[32m        params: { batch_id: batchId },[m
+[32m+[m[32m        responseHandler: (response) => response.blob(),[m
+[32m+[m[32m      }),[m
+     }),[m
+[31m-[m
+   }),[m
+ });[m
+ [m
